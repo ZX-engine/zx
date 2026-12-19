@@ -102,16 +102,27 @@ pub fn serve_ipc(runtime: &Runtime, endpoint: &IpcEndpoint) -> RuntimeResult<()>
     #[cfg(windows)]
     prepare_endpoint(endpoint);
     let name = endpoint.name()?;
-    let options = ListenerOptions::new()
+    let base_options = ListenerOptions::new()
         .name(name)
         .nonblocking(ListenerNonblockingMode::Accept)
         .reclaim_name(true);
-    #[cfg(unix)]
+    // Pre-bind socket modes are only supported by some Unix kernels (Linux,
+    // newer BSDs). macOS returns `Unsupported` from `mode()`, so use the
+    // private parent directory (0700) as the access gate there and tighten the
+    // socket inode immediately after binding.
+    #[cfg(target_os = "linux")]
     let options = {
         use interprocess::os::unix::local_socket::ListenerOptionsExt;
-        options.mode(0o600)
+        base_options.mode(0o600)
     };
+    #[cfg(not(target_os = "linux"))]
+    let options = base_options;
     let listener = options.create_sync()?;
+    #[cfg(all(unix, not(target_os = "linux")))]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(endpoint.as_path(), std::fs::Permissions::from_mode(0o600))?;
+    }
     if runtime.config().diagnostic_logging {
         eprintln!(
             "ZX runtime ready on {} at {}",
