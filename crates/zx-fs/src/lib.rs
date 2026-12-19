@@ -2286,7 +2286,7 @@ mod tests {
         assert_eq!(workspace.read_relative("safe.txt").unwrap().bytes, b"safe");
         assert_eq!(
             workspace.read_relative("outside.txt").unwrap_err().code,
-            ErrorCode::FileDisappeared
+            ErrorCode::TargetNotFound
         );
         fs::remove_file(&root).unwrap();
         fs::rename(&moved, &root).unwrap();

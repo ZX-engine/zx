@@ -2452,9 +2452,12 @@ fn parse_tsc_diagnostic_line(
             continue;
         };
         let file = &line[..open];
-        let file_matches = Path::new(file)
-            .file_name()
-            .is_some_and(|name| Some(name) == source_name);
+        // tsc emits host-native separators, but a diagnostic emitted on
+        // Windows may still be parsed on Unix (and vice versa), so accept
+        // both separators instead of delegating to the host Path parser.
+        let file_name = file.rsplit(['/', '\\']).next().unwrap_or_default();
+        let file_matches =
+            !file_name.is_empty() && source_name == Some(std::ffi::OsStr::new(file_name));
         if !file_matches {
             continue;
         }

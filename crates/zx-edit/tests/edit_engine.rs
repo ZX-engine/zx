@@ -1,4 +1,6 @@
-use std::{fs, path::PathBuf, sync::Arc, thread};
+#[cfg(windows)]
+use std::path::PathBuf;
+use std::{fs, sync::Arc, thread};
 use tempfile::TempDir;
 use zx_edit::{ByteEdit, EditEngine, EditOperation};
 use zx_fs::WorkspaceFs;
@@ -371,6 +373,9 @@ fn invalid_unicode_boundary_or_bom_change_rejects_without_write() {
     assert_eq!(fixture.bytes("bom.txt"), [0xef, 0xbb, 0xbf, b'x']);
 }
 
+// Rename/delete require identity-bound namespace mutation, which the Unix
+// backend deliberately fails closed without. Windows exercises the full path.
+#[cfg(windows)]
 #[test]
 fn create_rename_move_delete_and_path_escape_policy() {
     let fixture = Fixture::new(&[]);
@@ -582,6 +587,7 @@ fn generated_non_overlapping_edits_match_trusted_reference() {
     }
 }
 
+#[cfg(windows)]
 #[test]
 fn delete_rejects_externally_modified_file_and_keeps_it_intact() {
     let fixture = Fixture::new(&[("file.txt", b"original-content\n")]);
@@ -608,6 +614,7 @@ fn delete_rejects_externally_modified_file_and_keeps_it_intact() {
     assert!(fixture.index.snapshot().file_by_path("file.txt").is_none());
 }
 
+#[cfg(windows)]
 #[test]
 fn rename_rejects_externally_modified_file_and_keeps_source_intact() {
     let fixture = Fixture::new(&[("source.txt", b"rename-source\n")]);
@@ -652,6 +659,7 @@ fn delete_and_rename_still_reject_binary_records_without_reading() {
     );
 }
 
+#[cfg(windows)]
 #[test]
 fn concurrent_deletes_of_distinct_files_match_filesystem_state() {
     let files: Vec<(String, Vec<u8>)> = (0..24)

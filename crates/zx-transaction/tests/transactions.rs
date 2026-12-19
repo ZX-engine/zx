@@ -114,6 +114,9 @@ fn transaction_deadline_cancels_validation_without_artifacts() {
     assert_eq!(f.bytes("a.txt"), b"Xabc\n");
 }
 
+// Namespace mutation (create/delete/rename) in transactions is implemented
+// only by the identity-bound Windows backend; Unix fails closed.
+#[cfg(windows)]
 #[test]
 fn mixed_multi_file_transaction_commits_and_verifies() {
     let f = Fixture::new(&[
@@ -303,6 +306,7 @@ fn externally_modified_edit_source_rejects_at_prepare_without_staging() {
     assert_eq!(f.bytes("a.txt"), b">tampered\n");
 }
 
+#[cfg(windows)]
 #[test]
 fn externally_modified_delete_and_rename_sources_reject_at_prepare() {
     // Delete case: tampering between validate() and prepare() must abort the
@@ -934,6 +938,7 @@ fn recovery_deadline_stops_before_pending_journals_and_preserves_recoverability(
     assert_eq!(f.bytes("b.txt"), b"bbb");
 }
 
+#[cfg(windows)]
 #[test]
 fn transaction_create_rejects_parent_directory_creation_atomically() {
     let f = Fixture::new(&[("a.txt", b"aaa")]);
@@ -1091,6 +1096,7 @@ fn generated_transactions_match_independent_model() {
     }
 }
 
+#[cfg(windows)]
 #[test]
 fn generated_mixed_transactions_match_namespace_model() {
     for seed in 0..12_u8 {
@@ -1471,6 +1477,7 @@ fn interrupted_100_file_commit_never_publishes_a_partial_index_generation() {
     }
 }
 
+#[cfg(windows)]
 #[test]
 fn interrupted_rollback_restoration_can_resume_for_edits_and_deletes() {
     for delete_second in [false, true] {

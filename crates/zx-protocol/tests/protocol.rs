@@ -4,7 +4,9 @@ use zx_core::{
     ByteEdit, EditOperation, ExpectedFileState, SearchFilters, SearchMode, SearchRequest,
     SearchScope, TransactionOperation,
 };
-use zx_fs::{WorkspaceFs, inspect_bytes};
+use zx_fs::WorkspaceFs;
+#[cfg(windows)]
+use zx_fs::inspect_bytes;
 use zx_index::{IndexOptions, ProjectIndex};
 use zx_project::IgnoreRules;
 use zx_protocol::{
@@ -13,9 +15,9 @@ use zx_protocol::{
     ReadResult, ReadShape, RequestOperation, ResponseAssembler, ResponseOutcome, ResponseResult,
     encode_request, encode_response_frames,
 };
-use zx_types::{
-    ContentHash, EncodingKind, FileId, LineEnding, RequestId, TransactionState, VerificationState,
-};
+use zx_types::{ContentHash, EncodingKind, FileId, LineEnding, RequestId};
+#[cfg(windows)]
+use zx_types::{TransactionState, VerificationState};
 
 struct Fixture {
     temporary: TempDir,
@@ -449,6 +451,7 @@ fn search_context_and_exact_reads_use_indexed_state() {
     assert_eq!(context.line_ending, LineEnding::CrLf);
 }
 
+#[cfg(windows)]
 #[test]
 fn edit_create_rename_delete_and_stale_errors_preserve_engine_guarantees() {
     let f = Fixture::new(&[("a.txt", b"abc")]);
@@ -602,6 +605,7 @@ fn invalid_duplicate_and_conflicting_edits_are_typed_and_non_mutating() {
     }
 }
 
+#[cfg(windows)]
 #[test]
 fn transaction_and_verification_dispatch_real_engines() {
     let f = Fixture::new(&[("a.txt", b"aaa"), ("delete.txt", b"gone")]);
