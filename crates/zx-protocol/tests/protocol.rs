@@ -655,15 +655,17 @@ fn transaction_and_verification_dispatch_real_engines() {
 #[test]
 fn traversal_absolute_drive_unc_and_reserved_paths_never_mutate() {
     let f = Fixture::new(&[("a.txt", b"safe")]);
-    for path in [
+    #[cfg_attr(not(windows), allow(unused_mut))]
+    let mut paths = vec![
         "../outside.txt",
         "nested/../../outside.txt",
         "/absolute.txt",
-        r"C:\drive.txt",
-        r"\\server\share\unc.txt",
         ".zx/forged.zxt",
         ".ZX/forged.zxt",
-    ] {
+    ];
+    #[cfg(windows)]
+    paths.extend([r"C:\drive.txt", r"\\server\share\unc.txt"]);
+    for path in paths {
         let response = f.request(RequestOperation::Create {
             relative_path: path.into(),
             content: b"bad".to_vec(),

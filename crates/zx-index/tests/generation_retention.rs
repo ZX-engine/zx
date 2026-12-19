@@ -74,11 +74,17 @@ fn publication_keeps_only_the_retained_newest_window() {
     let mut latest;
 
     // Publish far past the retention window: one content-observing scan per
-    // generation, plus an in-place editor publication path.
+    // generation, plus an in-place editor publication path. Size changes with
+    // each revision so detection does not depend on filesystem timestamp
+    // granularity on slower or differently configured runners.
     for index in 0..(MIN_GENERATIONS_RETAINED + 4) {
         fixture.write(
             "src/main.rs",
-            format!("fn main() {{ // revision {index}\n}}\n").as_bytes(),
+            format!(
+                "fn main() {{ // revision {index}\n{}}}\n",
+                " ".repeat(usize::try_from(index).expect("revision index fits in usize"))
+            )
+            .as_bytes(),
         );
         latest = fixture.index.scan().unwrap().generation;
         assert_eq!(latest, index + 2, "each observed change publishes");

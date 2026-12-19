@@ -65,19 +65,19 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked --workspace --all-targets --all-features --target ${{ matrix.target }} -- -D warnings
       - name: Tests
-        run: cargo test --locked --workspace --all-features --target ${{ matrix.target }}
+        run: cargo test --locked --workspace --all-features --no-fail-fast --target ${{ matrix.target }}
       - name: Release-mode filesystem security tests
-        run: cargo test --locked -p zx-fs --release --target ${{ matrix.target }}
+        run: cargo test --locked -p zx-fs --release --no-fail-fast --target ${{ matrix.target }}
       - name: Release-mode index tests
-        run: cargo test --locked -p zx-index --release --target ${{ matrix.target }}
+        run: cargo test --locked -p zx-index --release --no-fail-fast --target ${{ matrix.target }}
       - name: Release-mode search tests
-        run: cargo test --locked -p zx-search --release --target ${{ matrix.target }}
+        run: cargo test --locked -p zx-search --release --no-fail-fast --target ${{ matrix.target }}
       - name: Release-mode editing tests
-        run: cargo test --locked -p zx-edit --release --target ${{ matrix.target }}
+        run: cargo test --locked -p zx-edit --release --no-fail-fast --target ${{ matrix.target }}
       - name: Release-mode transaction and verification tests
-        run: cargo test --locked -p zx-transaction -p zx-verify --release --target ${{ matrix.target }}
+        run: cargo test --locked -p zx-transaction -p zx-verify --release --no-fail-fast --target ${{ matrix.target }}
       - name: Release-mode protocol tests
-        run: cargo test --locked -p zx-protocol --release --target ${{ matrix.target }}
+        run: cargo test --locked -p zx-protocol --release --no-fail-fast --target ${{ matrix.target }}
       - name: Release-mode runtime and transport tests
         run: cargo test --locked -p zx-runtime -p zx-ai -p zx-cli --release --all-features --target ${{ matrix.target }}
       - name: Protocol release baseline smoke

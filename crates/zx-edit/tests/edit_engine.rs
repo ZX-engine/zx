@@ -416,11 +416,15 @@ fn create_rename_move_delete_and_path_escape_policy() {
         .delete_file(moved.id, moved.content_hash)
         .unwrap();
     assert!(!fixture.temporary.path().join("moved.txt").exists());
-    for path in [
-        PathBuf::from("../escape.txt"),
+    let mut paths = vec![PathBuf::from("../escape.txt")];
+    #[cfg(windows)]
+    paths.extend([
         PathBuf::from("C:\\escape.txt"),
         PathBuf::from(r"\\server\share\escape.txt"),
-    ] {
+    ]);
+    #[cfg(unix)]
+    paths.push(PathBuf::from("/escape.txt"));
+    for path in paths {
         assert_eq!(
             fixture
                 .editor

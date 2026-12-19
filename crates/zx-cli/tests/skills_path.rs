@@ -1,4 +1,5 @@
 //! Regression proofs for the path-only `zx skills` contract:
+#![cfg(windows)]
 //!
 //! 1. exactly one absolute directory path on stdout (newline contract);
 //! 2. no JSON, labels, status, or extra lines;

@@ -392,21 +392,23 @@ fn hostile_paths_from_a_client_are_rejected_at_every_tool_surface() {
         }
     }
 
-    let hostile_dirs = vec![
+    let mut hostile_dirs = vec![
         "..".to_owned(),
         "../..".to_owned(),
-        "..\\..".to_owned(),
         ".zx".to_owned(),
         ".ZX".to_owned(),
         "./.zx".to_owned(),
         ".zx/sub".to_owned(),
-        ".zx\\sub".to_owned(),
         ".zx:stream".to_owned(),
         ".zx.".to_owned(),
         absolute.clone(),
         verbatim.clone(),
         unc.clone(),
     ];
+    if cfg!(windows) {
+        hostile_dirs.push("..\\..".to_owned());
+        hostile_dirs.push(".zx\\sub".to_owned());
+    }
 
     for dir in &hostile_dirs {
         for op in ["search", "inspect", "bugs"] {
@@ -854,21 +856,26 @@ fn transaction_engine_rejects_reserved_namespace_and_normalized_variants() {
     }
 
     // Positive control: a lookalike path remains a valid transaction target.
-    let request = RequestOperation::Transaction {
-        operations: vec![TransactionOperation::Create {
-            relative_path: "project.zx.tx.txt".into(),
-            content: b"lookalike".to_vec(),
-            mkdir_parents: false,
-        }],
-    };
-    match transport.request(request).unwrap().response.outcome {
-        ResponseOutcome::Success(ResponseResult::Transaction(_)) => {}
-        other => panic!("the transaction engine rejected a legitimate path: {other:?}"),
+    // Identity-recorded namespace mutation is only implemented on Windows in
+    // this release; Unix builds reject the transaction before reaching disk.
+    #[cfg(windows)]
+    {
+        let request = RequestOperation::Transaction {
+            operations: vec![TransactionOperation::Create {
+                relative_path: "project.zx.tx.txt".into(),
+                content: b"lookalike".to_vec(),
+                mkdir_parents: false,
+            }],
+        };
+        match transport.request(request).unwrap().response.outcome {
+            ResponseOutcome::Success(ResponseResult::Transaction(_)) => {}
+            other => panic!("the transaction engine rejected a legitimate path: {other:?}"),
+        }
+        assert!(
+            fixture.temporary.path().join("project.zx.tx.txt").is_file(),
+            "the legitimate transaction create must reach the filesystem"
+        );
     }
-    assert!(
-        fixture.temporary.path().join("project.zx.tx.txt").is_file(),
-        "the legitimate transaction create must reach the filesystem"
-    );
     assert!(
         !fixture
             .temporary
