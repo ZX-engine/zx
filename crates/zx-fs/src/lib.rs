@@ -1190,15 +1190,15 @@ impl WorkspaceFs {
             }
             Ok(())
         })();
+        #[cfg(windows)]
         if let Err(error) = committed_result {
-            #[cfg(windows)]
             return Err(replacement_recovery_error(
                 &recovery_path,
                 &format!("published target did not pass committed-state verification ({error})"),
             ));
-            #[cfg(not(windows))]
-            return Err(error);
         }
+        #[cfg(not(windows))]
+        committed_result?;
         metrics.committed_verification = stage.elapsed();
         #[cfg(windows)]
         if let Err(error) = platform::delete_verified(&current) {

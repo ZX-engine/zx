@@ -1156,6 +1156,7 @@ fn resolve_probe_tool(tool: &str) -> Option<PathBuf> {
         .ok()
         .and_then(|path| path.canonicalize().ok());
     for directory in std::env::split_paths(&path).filter(|directory| directory.is_absolute()) {
+        #[cfg_attr(not(windows), allow(unused_mut))]
         let mut candidates = vec![directory.join(tool)];
         #[cfg(windows)]
         if Path::new(tool).extension().is_none() {

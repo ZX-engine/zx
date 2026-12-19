@@ -11,6 +11,7 @@ use tempfile::TempDir;
 use zx_core::ZXEngine;
 use zx_protocol::ProtocolLimits;
 use zx_runtime::{IpcClient, IpcEndpoint, Runtime, RuntimeConfig, RuntimeErrorCode, serve_ipc};
+#[cfg(windows)]
 use zx_types::RequestId;
 
 #[test]

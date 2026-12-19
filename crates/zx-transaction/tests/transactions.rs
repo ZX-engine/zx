@@ -1,7 +1,9 @@
 use std::{fs, process::Command, sync::Arc, thread};
 use tempfile::TempDir;
 use zx_edit::ByteEdit;
-use zx_fs::{WorkspaceFs, replacement_recovery_path};
+use zx_fs::WorkspaceFs;
+#[cfg(windows)]
+use zx_fs::replacement_recovery_path;
 use zx_index::{IndexOptions, ProjectIndex};
 use zx_project::IgnoreRules;
 use zx_transaction::{FailureInjection, FailurePoint, TransactionEngine, TransactionOperation};

@@ -4,6 +4,7 @@ use std::{
     process::{Command, Stdio},
 };
 use zx_runtime::{AuthorizationToken, IpcEndpoint};
+#[cfg(windows)]
 use zx_types::RequestId;
 
 #[test]

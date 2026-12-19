@@ -186,7 +186,7 @@ fn terminate_process_tree(child: &mut Child) -> Option<String> {
     Some("process-tree termination is unsupported on this platform".into())
 }
 
-#[cfg(test)]
+#[cfg(all(test, windows))]
 mod process_tree_tests {
     use super::ManagedChild;
     use std::process::{Command, Stdio};
@@ -308,6 +308,7 @@ pub fn direct_child_process_ids(_parent_process_id: u32) -> Vec<u32> {
 #[cfg(test)]
 mod parent_identity_tests {
     use super::parent_image_matches_current;
+    #[cfg(windows)]
     use std::process::Command;
 
     #[test]
