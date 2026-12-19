@@ -40,12 +40,14 @@ pub fn parent_image_matches_current() -> bool {
 ///
 /// The acceptance evidence needs the per-hop cancellation trace. It is
 /// opt-in so that normal operation keeps stderr clean.
+#[cfg(windows)]
 fn zxdiag_enabled() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ENABLED.get_or_init(|| std::env::var_os("ZX_DIAGNOSTICS").is_some())
 }
 
 /// Emits one cancellation diagnostic line when diagnostics are enabled.
+#[cfg(windows)]
 macro_rules! zxdiag {
     ($($arg:tt)*) => {
         if crate::zxdiag_enabled() {
@@ -54,9 +56,11 @@ macro_rules! zxdiag {
     };
 }
 
+#[cfg(windows)]
 pub(crate) use zxdiag;
 
 /// Monotonic millisecond clock used only by the cancellation diagnostics.
+#[cfg(windows)]
 fn zxdiag_now_ms() -> u128 {
     static ORIGIN: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
     let origin = ORIGIN.get_or_init(std::time::Instant::now);
@@ -278,6 +282,7 @@ pub use windows_job::{direct_child_process_ids, process_creation_time, process_i
 /// process handle. On other platforms the process table is not inspected, so
 /// the answer is `false` and callers must not rely on it there.
 #[cfg(not(windows))]
+#[must_use]
 pub fn process_is_running(_process_id: u32) -> bool {
     false
 }
@@ -288,12 +293,14 @@ pub fn process_is_running(_process_id: u32) -> bool {
 /// reused, so a PID alone cannot prove that the process observed now is the
 /// same process that was observed before.
 #[cfg(not(windows))]
+#[must_use]
 pub fn process_creation_time(_process_id: u32) -> Option<u64> {
     None
 }
 
 /// Lists the direct children of a process by PID.
 #[cfg(not(windows))]
+#[must_use]
 pub fn direct_child_process_ids(_parent_process_id: u32) -> Vec<u32> {
     Vec::new()
 }

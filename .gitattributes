@@ -1,0 +1,10 @@
+# Normalize text files to LF so formatting gates behave the same on every platform.
+* text=auto eol=lf
+
+# Binary assets are stored untouched.
+*.bmp binary
+*.ico binary
+*.png binary
+*.zip binary
+*.gz binary
+*.exe binary
