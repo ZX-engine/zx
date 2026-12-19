@@ -1,0 +1,171 @@
+name: release-artifacts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64 MSVC
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            musl: false
+            installer_test: windows
+          - name: Windows ARM64 MSVC
+            os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            musl: false
+            installer_test: windows
+          - name: Linux x64 GNU
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            musl: false
+            installer_test: unix
+          - name: Linux x64 MUSL
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            musl: true
+            installer_test: unix
+          - name: Linux ARM64 GNU
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            musl: false
+            installer_test: unix
+          - name: Linux ARM64 MUSL
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            musl: true
+            installer_test: unix
+          - name: macOS x64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            musl: false
+            installer_test: unix
+          - name: macOS ARM64
+            os: macos-15
+            target: aarch64-apple-darwin
+            musl: false
+            installer_test: unix
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MUSL linker
+        if: matrix.musl
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Install pinned target
+        run: rustup target add ${{ matrix.target }}
+      - name: Formatting gate
+        run: cargo fmt --all -- --check
+      - name: Check gate
+        run: cargo check --locked --workspace --all-features --target ${{ matrix.target }}
+      - name: Clippy gate
+        run: cargo clippy --locked --workspace --all-targets --all-features --target ${{ matrix.target }} -- -D warnings
+      - name: Test gate
+        run: cargo test --locked --workspace --all-features --target ${{ matrix.target }}
+      - name: Package native release
+        shell: pwsh
+        run: ./distribution/package.ps1 -Target '${{ matrix.target }}' -OutputDirectory release
+      - name: Windows installation lifecycle
+        if: matrix.installer_test == 'windows'
+        shell: pwsh
+        run: |
+          $archive = Get-ChildItem -Recurse release -Filter zx-*.zip | Select-Object -First 1 -ExpandProperty FullName
+          ./distribution/tests/install-windows.ps1 -Archive $archive
+      - name: Unix installation lifecycle
+        if: matrix.installer_test == 'unix'
+        shell: bash
+        run: |
+          chmod +x distribution/install.sh distribution/tests/install-unix.sh
+          archive=$(find release -name 'zx-*.tar.gz' -print -quit)
+          distribution/tests/install-unix.sh "$archive"
+      - name: Upload checksummed native artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zx-${{ matrix.target }}
+          path: |
+            release/artifacts/${{ matrix.target }}/zx-*
+          if-no-files-found: error
+
+  source-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject committed release binaries
+        shell: bash
+        run: |
+          if find release -type f \( -name zx -o -name zx.exe -o -name '*.zip' -o -name '*.tar.gz' \) -print -quit 2>/dev/null | grep -q .; then
+            echo "built release artifacts must not be committed" >&2
+            exit 1
+          fi
+
+
+  publish-github-release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [package, source-policy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all native artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: zx-*
+          path: release-downloads
+          merge-multiple: true
+      - name: Verify release payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=8
+          archives=$(find release-downloads -maxdepth 1 -type f \( -name 'zx-*.zip' -o -name 'zx-*.tar.gz' \) | wc -l)
+          checksums=$(find release-downloads -maxdepth 1 -type f -name 'zx-*.sha256' | wc -l)
+          metadata=$(find release-downloads -maxdepth 1 -type f -name 'zx-*.json' | wc -l)
+          test "$archives" -eq "$expected"
+          test "$checksums" -eq "$expected"
+          test "$metadata" -eq "$expected"
+          while IFS= read -r checksum; do
+            (cd release-downloads && sha256sum -c "$(basename "$checksum")")
+          done < <(find release-downloads -maxdepth 1 -type f -name 'zx-*.sha256' | sort)
+      - name: Build aggregate release index
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd release-downloads && cat zx-*.sha256 | sort > SHA256SUMS)
+          python3 - <<'PYINDEX'
+          import glob
+          import json
+          import os
+          metadata = []
+          for path in sorted(glob.glob("release-downloads/zx-*.json")):
+              with open(path, encoding="utf-8-sig") as handle:
+                  item = json.load(handle)
+              metadata.append(item)
+          payload = {
+              "schema": 1,
+              "tag": os.environ["GITHUB_REF_NAME"],
+              "artifacts": metadata,
+          }
+          with open("release-downloads/zx-release-index.json", "w", encoding="utf-8") as handle:
+              json.dump(payload, handle, indent=2, sort_keys=True)
+              handle.write("\n")
+          PYINDEX
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --title "ZX $tag" --generate-notes
+          fi
+          gh release upload "$tag" release-downloads/zx-* release-downloads/SHA256SUMS --clobber

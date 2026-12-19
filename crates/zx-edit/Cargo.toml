@@ -1,0 +1,21 @@
+[package]
+name = "zx-edit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zx-fs = { path = "../zx-fs" }
+zx-index = { path = "../zx-index" }
+zx-types = { path = "../zx-types" }
+
+[dev-dependencies]
+tempfile.workspace = true
+zx-project = { path = "../zx-project" }
+
+[target.'cfg(windows)'.dev-dependencies]
+junction.workspace = true
+
+[lints]
+workspace = true

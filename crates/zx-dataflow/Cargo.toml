@@ -1,0 +1,16 @@
+[package]
+name = "zx-dataflow"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zx-semantic-ir = { path = "../zx-semantic-ir" }
+zx-types = { path = "../zx-types" }
+
+[dev-dependencies]
+zx-compiler-frontends = { path = "../zx-compiler-frontends" }
+
+[lints]
+workspace = true

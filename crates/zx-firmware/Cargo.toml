@@ -1,0 +1,12 @@
+[package]
+name = "zx-firmware"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zx-binary = { path = "../zx-binary" }
+
+[lints]
+workspace = true

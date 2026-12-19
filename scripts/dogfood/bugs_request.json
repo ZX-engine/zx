@@ -1,0 +1,1 @@
+{"op":"bugs","args":{"dir":"dogfood_cases","depth":"deep","max_findings":64,"max_files":128,"max_bytes":16777216,"include_low_confidence":true}}

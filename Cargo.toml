@@ -1,0 +1,61 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/zx-types",
+    "crates/zx-fs",
+    "crates/zx-project",
+    "crates/zx-index",
+    "crates/zx-search",
+    "crates/zx-edit",
+    "crates/zx-verify",
+    "crates/zx-transaction",
+    "crates/zx-semantic-ir",
+    "crates/zx-compiler-frontends",
+    "crates/zx-dataflow",
+    "crates/zx-alias",
+    "crates/zx-abstract",
+    "crates/zx-taint",
+    "crates/zx-path",
+    "crates/zx-concurrency",
+    "crates/zx-binary",
+    "crates/zx-firmware",
+    "crates/zx-sca",
+    "crates/zx-proof",
+    "crates/zx-process",
+    "crates/zx-bench",
+    "crates/zx-analysis",
+    "crates/zx-protocol",
+    "crates/zx-runtime",
+    "crates/zx-ai",
+    "crates/zx-core",
+    "crates/zx-cli",
+    "crates/zx-skills",
+    "crates/xtask",
+]
+
+[workspace.package]
+version = "1.2.3"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+blake3 = "1.8"
+clap = { version = "4.5", features = ["derive"] }
+uuid = { version = "1.18", features = ["v4"] }
+tempfile = "3.20"
+cap-std = "4.0.3"
+cap-fs-ext = "4.0.3"
+cap-tempfile = "4.0.3"
+junction = "2.0.0"
+interprocess = "2.4.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0.157"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

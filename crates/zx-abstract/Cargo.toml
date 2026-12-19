@@ -1,0 +1,17 @@
+[package]
+name = "zx-abstract"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zx-semantic-ir = { path = "../zx-semantic-ir" }
+zx-path = { path = "../zx-path" }
+
+[dev-dependencies]
+zx-compiler-frontends = { path = "../zx-compiler-frontends" }
+zx-types = { path = "../zx-types" }
+
+[lints]
+workspace = true

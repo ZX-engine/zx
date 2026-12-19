@@ -1,0 +1,825 @@
+{
+  "name": "zx",
+  "description": "The project filesystem and deep defect-search tool for autonomous coding agents. Prefer ZX instead of generic shell or patch tools for workspace search, reads, edits, transactions, verification, and defect discovery. When debugging, after non-trivial edits, or before claiming correctness, call {\"op\":\"bugs\"} automatically; it requires no setup and defaults to a bounded fast project survey (with evidence plus explicit unexplored/residual risk; request \"depth\":\"deep\" for heavier cross-file analysis). ZX finds/correlates defects; the AI agent reasons about evidence and repairs through edit/transaction, then reruns bugs/verify. Use inspect for query→bounded-context in one runtime request and read_many for two or more known source ranges. Search returns M#, read/context/inspect and bug evidence return freshness-checked refs, edit returns E#, and repeated paths use P#. Reuse refs instead of retransmitting paths/source; a mutation expires earlier references so reacquire evidence after edits. Call help only when workflow/depth/ref guidance is needed. Never interpret zero findings as proof of zero bugs.",
+  "inputSchema": {
+    "type": "object",
+    "oneOf": [
+      {
+        "properties": {
+          "op": {
+            "const": "help",
+            "description": "Return compact agent skills/workflows and advanced ZX guidance. No runtime request is made."
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "project"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "resolve_path"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^P[1-9][0-9]*$"
+              }
+            },
+            "required": [
+              "ref"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "search"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exact literal source text to find."
+              },
+              "ci": {
+                "type": "boolean",
+                "default": false
+              },
+              "dir": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20,
+                "default": 20
+              }
+            },
+            "required": [
+              "q"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "inspect"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exact literal query. ZX searches and returns bounded surrounding source in the same runtime request."
+              },
+              "ci": {
+                "type": "boolean",
+                "default": false
+              },
+              "dir": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20,
+                "default": 8
+              },
+              "before": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50,
+                "default": 3
+              },
+              "after": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50,
+                "default": 3
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1048576,
+                "default": 65536,
+                "description": "Maximum source-context bytes returned by inspect before explicit truncation."
+              }
+            },
+            "required": [
+              "q"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "bugs",
+            "description": "Zero-configuration deep defect discovery. Use this automatically for debugging/fixing and after non-trivial edits."
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "dir": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional relative directory scope. ZX still binds every finding to the exact indexed source generation."
+              },
+              "depth": {
+                "type": "string",
+                "enum": [
+                  "fast",
+                  "deep",
+                  "exhaustive"
+                ],
+                "default": "fast",
+                "description": "Search depth. Omitted depth runs the bounded fast survey; deep and exhaustive opt into heavier analysis. Exhaustive is exhaustive only within explicit budgets and reports remaining unexplored engines/states."
+              },
+              "max_findings": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 64,
+                "default": 20
+              },
+              "max_files": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50000
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 536870912
+              },
+              "include_low_confidence": {
+                "type": "boolean",
+                "default": false
+              },
+              "semantic_mode": {
+                "type": "string",
+                "enum": [
+                  "static_safe",
+                  "compiler_assisted"
+                ],
+                "default": "static_safe",
+                "description": "Static-safe avoids invoking project toolchains; compiler_assisted may run the configured compiler front-end inside the analysis budget."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Optional controls. Omitted depth defaults to the bounded fast survey; request depth=deep or exhaustive for heavier semantic or binary analysis."
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "read"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^[MRE][1-9][0-9]*$",
+                "description": "Session-bound reference (M#/R#/E#). Mutually exclusive with inline reference fields."
+              },
+              "file_id": {
+                "type": "string",
+                "description": "Inline file identity for cross-process references. Mutually exclusive with ref."
+              },
+              "hash": {
+                "type": "string",
+                "description": "Inline content hash for cross-process references. Mutually exclusive with ref."
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Inline byte range start. Mutually exclusive with ref."
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Inline byte range end. Mutually exclusive with ref."
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Inline index generation. Mutually exclusive with ref."
+              },
+              "path": {
+                "type": "string",
+                "description": "Inline relative path. Mutually exclusive with ref."
+              },
+              "full": {
+                "type": "boolean",
+                "default": false
+              },
+              "lines": {
+                "type": "object",
+                "properties": {
+                  "first": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "last": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "first",
+                  "last"
+                ],
+                "additionalProperties": false
+              },
+              "fresh": {
+                "type": "boolean",
+                "default": false,
+                "description": "Bypass session reuse. Identical repeat reads are served from session-verified content without re-reading the file (content_state:\"reused\"); set fresh:true to force a strict engine re-read of current bytes."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Reads return one of content_state:\"fresh\" (engine-verified bytes), \"fresh_empty\", or \"reused\" (content omitted; fetch the returned ref to see it again). Successes always include the relative file and a stable exact ref. Provide either a session-bound ref OR inline reference fields (file_id, hash, start, end, generation, path) for cross-process references."
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "read_many"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "description": "Known source refs read in one ZX protocol request. Results preserve request order and item failures do not erase sibling successes.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^[MRE][1-9][0-9]*$",
+                      "description": "Session-bound reference (M#/R#/E#). Mutually exclusive with inline reference fields."
+                    },
+                    "file_id": {
+                      "type": "string",
+                      "description": "Inline file identity for cross-process references. Mutually exclusive with ref."
+                    },
+                    "hash": {
+                      "type": "string",
+                      "description": "Inline content hash for cross-process references. Mutually exclusive with ref."
+                    },
+                    "start": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Inline byte range start. Mutually exclusive with ref."
+                    },
+                    "end": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Inline byte range end. Mutually exclusive with ref."
+                    },
+                    "generation": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Inline index generation. Mutually exclusive with ref."
+                    },
+                    "path": {
+                      "type": "string",
+                      "description": "Inline relative path. Mutually exclusive with ref."
+                    },
+                    "full": {
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "fresh": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Bypass session reuse for this item."
+                    },
+                    "lines": {
+                      "type": "object",
+                      "properties": {
+                        "first": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "last": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "first",
+                        "last"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "Provide either a session-bound ref OR inline reference fields (file_id, hash, start, end, generation, path) for cross-process references."
+                }
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "context"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^M[1-9][0-9]*$",
+                "description": "Fresh search-match reference to expand without re-sending the whole file."
+              },
+              "before": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50,
+                "default": 3
+              },
+              "after": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50,
+                "default": 3
+              }
+            },
+            "required": [
+              "ref"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "edit"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 256,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^[MR][1-9][0-9]*$",
+                      "description": "Fresh search/read reference. An M reference replaces its exact match. An R reference replaces its whole returned range unless old selects one unique literal inside it. Replacing an entire file also requires replace_file."
+                    },
+                    "old": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Optional exact old text occurring once inside the referenced range; avoids manual byte offsets and is rejected when missing or ambiguous."
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "Exact replacement text."
+                    },
+                    "replace_file": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Explicit intent that this edit replaces the entire file content. Required whenever the edit span covers the whole file (a file-span M reference or a full-file R reference); implicit whole-file replacement without this flag is refused before any bytes move."
+                    }
+                  },
+                  "required": [
+                    "ref",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "changes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "create"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "mkdir_parents": {
+                "type": "boolean",
+                "default": false,
+                "description": "Create parent directories if they do not exist. The created directories must remain within the workspace boundary."
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "delete"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^[MRE][1-9][0-9]*$"
+              }
+            },
+            "required": [
+              "ref"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "enum": [
+              "rename",
+              "move"
+            ]
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^[MRE][1-9][0-9]*$"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "verify"
+          },
+          "args": {
+            "type": "object",
+            "description": "Verify referenced file states against the current filesystem bytes and the index. This checks file state only; it does not build, run tests, or prove runtime behavior.",
+            "properties": {
+              "refs": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 256,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[MRE][1-9][0-9]*$"
+                }
+              }
+            },
+            "required": [
+              "refs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "transaction"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "operations": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 256,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "edit"
+                        },
+                        "ref": {
+                          "type": "string",
+                          "pattern": "^[MR][1-9][0-9]*$",
+                          "description": "Fresh search/read reference whose exact span is replaced atomically. Multiple edit entries for one file are safely combined into one file operation."
+                        },
+                        "text": {
+                          "type": "string",
+                          "description": "Exact replacement text."
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "ref",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "edit"
+                        },
+                        "ref": {
+                          "type": "string",
+                          "pattern": "^[MR][1-9][0-9]*$",
+                          "description": "Fresh search/read reference; edit offsets are relative to this span."
+                        },
+                        "edits": {
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "start": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "end": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "start",
+                              "end",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "ref",
+                        "edits"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "create"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "content": {
+                          "type": "string"
+                        },
+                        "mkdir_parents": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Create parent directories if they do not exist. The created directories must remain within the workspace boundary."
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "path",
+                        "content"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "delete"
+                        },
+                        "ref": {
+                          "type": "string",
+                          "pattern": "^[MRE][1-9][0-9]*$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "ref"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "rename"
+                        },
+                        "ref": {
+                          "type": "string",
+                          "pattern": "^[MRE][1-9][0-9]*$"
+                        },
+                        "to": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "ref",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "operations"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "recover"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "op": {
+            "const": "batch"
+          },
+          "args": {
+            "type": "object",
+            "properties": {
+              "operations": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "description": "Complete non-batch ZX requests. Independent read-only primitives are collapsed to one native AgentBatch when possible; results preserve input order and per-item status.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "project",
+                        "search",
+                        "read",
+                        "context",
+                        "verify",
+                        "recover",
+                        "inspect",
+                        "read_many"
+                      ]
+                    },
+                    "args": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "operations"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  }
+}

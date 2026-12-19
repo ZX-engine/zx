@@ -1,0 +1,23 @@
+[package]
+name = "zx-transaction"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zx-edit = { path = "../zx-edit" }
+zx-fs = { path = "../zx-fs" }
+zx-index = { path = "../zx-index" }
+zx-types = { path = "../zx-types" }
+zx-verify = { path = "../zx-verify" }
+
+[dev-dependencies]
+tempfile.workspace = true
+zx-project = { path = "../zx-project" }
+
+[target.'cfg(windows)'.dev-dependencies]
+junction.workspace = true
+
+[lints]
+workspace = true

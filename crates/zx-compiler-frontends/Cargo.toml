@@ -1,0 +1,18 @@
+[package]
+name = "zx-compiler-frontends"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zx-types = { path = "../zx-types" }
+zx-semantic-ir = { path = "../zx-semantic-ir" }
+zx-process = { path = "../zx-process" }
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

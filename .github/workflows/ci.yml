@@ -1,0 +1,85 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64 MSVC
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            musl: false
+          - name: Windows ARM64 MSVC
+            os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            musl: false
+          - name: Linux x64 GNU
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            musl: false
+          - name: Linux x64 MUSL
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            musl: true
+          - name: Linux ARM64 GNU
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            musl: false
+          - name: Linux ARM64 MUSL
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            musl: true
+          - name: macOS x64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            musl: false
+          - name: macOS ARM64
+            os: macos-15
+            target: aarch64-apple-darwin
+            musl: false
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MUSL linker
+        if: matrix.musl
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Install pinned Rust target
+        run: rustup target add ${{ matrix.target }}
+      - name: Toolchain details
+        run: rustup show
+      - name: Formatting
+        run: cargo fmt --all -- --check
+      - name: Check
+        run: cargo check --locked --workspace --all-features --target ${{ matrix.target }}
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets --all-features --target ${{ matrix.target }} -- -D warnings
+      - name: Tests
+        run: cargo test --locked --workspace --all-features --target ${{ matrix.target }}
+      - name: Release-mode filesystem security tests
+        run: cargo test --locked -p zx-fs --release --target ${{ matrix.target }}
+      - name: Release-mode index tests
+        run: cargo test --locked -p zx-index --release --target ${{ matrix.target }}
+      - name: Release-mode search tests
+        run: cargo test --locked -p zx-search --release --target ${{ matrix.target }}
+      - name: Release-mode editing tests
+        run: cargo test --locked -p zx-edit --release --target ${{ matrix.target }}
+      - name: Release-mode transaction and verification tests
+        run: cargo test --locked -p zx-transaction -p zx-verify --release --target ${{ matrix.target }}
+      - name: Release-mode protocol tests
+        run: cargo test --locked -p zx-protocol --release --target ${{ matrix.target }}
+      - name: Release-mode runtime and transport tests
+        run: cargo test --locked -p zx-runtime -p zx-ai -p zx-cli --release --all-features --target ${{ matrix.target }}
+      - name: Protocol release baseline smoke
+        run: cargo run --locked -p zx-protocol --example protocol_baseline --release --target ${{ matrix.target }}
+      - name: Runtime release baseline smoke
+        run: cargo run --locked -p zx-runtime --example runtime_baseline --release --target ${{ matrix.target }}

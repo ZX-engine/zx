@@ -1,0 +1,52 @@
+# Rust build outputs
+/target/
+/release/
+/release-downloads/
+**/*.tmp
+
+# Generated ZX workspace state and transient/recovery artifacts
+/.zx/
+**/.zx/
+.zx-tmp-*
+.zx-recovery-*
+**/.zx-tmp-*
+**/.zx-recovery-*
+
+# Generated release/distribution outputs (no built binaries in source control)
+/dist/
+/distribution/setup/output/
+/distribution/setup/payload/
+
+# Local-only labs, generated website, and internal evidence/reports
+/website/
+/zx-*-lab/
+/docs/validation/
+/docs/commercial/
+/docs/ZX_ENGINEERING_LOG.md
+/docs/ZX-TOOL-GUIDE-AR-EN.md
+/docs/architecture/phase-0-review.md
+/docs/integrations/CONNECT_ZX_TO_AGENTS_AR.md
+/docs/integrations/WINDOWS_VALIDATION_RUNBOOK_AR.md
+/docs/security/phase-1-closure.md
+
+# Local logs, reports, and one-off scripts at repository root
+/*.log
+/DEPLOYMENT_REPORT_1_2_1.md
+/FINAL_VALIDATION_2026-09-11.md
+/RELEASE_PROVENANCE.md
+/SOURCE_SNAPSHOT_SHA256.txt
+/ZX-*.md
+/DOGFOOD_BASELINE_2026-09-09.md
+/DOGFOOD_TESTING.md
+/n.ps1
+/Repair-ZX-Doctor_AUDITED.ps1
+/test_stdio*.ps1
+/test_working.ps1
+/VERIFY_ZX_REPAIR.*
+/project.json
+
+# Keep only selected scripts; internal one-off repair/acceptance tooling stays local
+/scripts/*
+!/scripts/dogfood/
+!/scripts/validate_skills.py
+/ZX_REPAIR_REVIEW_AR.md

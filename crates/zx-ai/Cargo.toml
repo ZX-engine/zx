@@ -1,0 +1,26 @@
+[package]
+name = "zx-ai"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+autobins = false
+
+[dependencies]
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zx-core = { path = "../zx-core" }
+zx-protocol = { path = "../zx-protocol" }
+zx-runtime = { path = "../zx-runtime" }
+zx-types = { path = "../zx-types" }
+zx-analysis = { path = "../zx-analysis" }
+zx-process = { path = "../zx-process" }
+blake3 = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

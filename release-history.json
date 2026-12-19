@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "releases": [
+    {
+      "version": "1.2.0",
+      "date": "2026-10-20",
+      "kind": "bump"
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-10-20",
+      "kind": "release",
+      "sha256": "4792734767a09857f63bc7c56e5ecfc5420067e35706b1c7bb1b9e5234beb495",
+      "bytes": 7419904,
+      "notes": "ZX 1.2.0: verified Skills system - one managed zx-expert skill, native GUI Skills manager, persistent user-selectable storage, real agent registration via OpenCode skills config; sha256-sealed dist artifact."
+    },
+    {
+      "version": "1.2.1",
+      "date": "2026-10-27",
+      "kind": "bump"
+    },
+    {
+      "version": "1.2.1",
+      "date": "2026-10-27",
+      "kind": "release",
+      "sha256": "216e703e8932595fbb5cb4d25c2f4cf63562d720e97555bf00b5ca640bbc3f61",
+      "bytes": 7257600,
+      "notes": "ZX 1.2.1: patch release with bug fixes for unreachable statement detection, compiler context handling, and keyword boundary fixes."
+    },
+    {
+      "version": "1.2.2",
+      "date": "2026-11-03",
+      "kind": "bump"
+    },
+    {
+      "version": "1.2.2",
+      "date": "2026-11-03",
+      "kind": "release",
+      "sha256": "ebb43f8c841c7b04edd90f01756fb9cd5df86f0334e6265296fe9b421a6ac5f4",
+      "bytes": 6787584,
+      "notes": "ZX 1.2.2: patch release restoring the real interprocedural taint engine, with Rust implicit tail returns, typed parameters, module-qualified calls, and sanitizer-safe cross-function propagation."
+    },
+    {
+      "version": "1.2.3",
+      "date": "2026-12-18",
+      "kind": "bump"
+    },
+    {
+      "version": "1.2.3",
+      "date": "2026-12-18",
+      "kind": "release",
+      "sha256": "5363268f656f796228dbe52266e5d90777807321108c8368d9e30cb3324cb34e",
+      "bytes": 7060992,
+      "notes": "ZX 1.2.3: first public source release; dual MIT OR Apache-2.0 licensing, public documentation, Windows x64 MSVC release artifact, and documented known defects in this release."
+    }
+  ]
+}

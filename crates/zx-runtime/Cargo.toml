@@ -1,0 +1,19 @@
+[package]
+name = "zx-runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+interprocess.workspace = true
+zx-core = { path = "../zx-core" }
+zx-protocol = { path = "../zx-protocol" }
+zx-types = { path = "../zx-types" }
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

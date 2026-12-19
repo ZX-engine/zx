@@ -1,0 +1,30 @@
+[package]
+name = "zx-taint"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zx-semantic-ir = { path = "../zx-semantic-ir" }
+zx-dataflow = { path = "../zx-dataflow" }
+zx-alias = { path = "../zx-alias" }
+zx-index = { path = "../zx-index" }
+zx-compiler-frontends = { path = "../zx-compiler-frontends" }
+zx-types = { path = "../zx-types" }
+zx-fs = { path = "../zx-fs" }
+zx-abstract = { path = "../zx-abstract" }
+zx-path = { path = "../zx-path" }
+zx-concurrency = { path = "../zx-concurrency" }
+zx-binary = { path = "../zx-binary" }
+zx-firmware = { path = "../zx-firmware" }
+zx-sca = { path = "../zx-sca" }
+zx-proof = { path = "../zx-proof" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

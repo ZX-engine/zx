@@ -1,0 +1,20 @@
+[package]
+name = "zx-protocol"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zx-analysis = { path = "../zx-analysis" }
+zx-core = { path = "../zx-core" }
+zx-types = { path = "../zx-types" }
+
+[dev-dependencies]
+tempfile.workspace = true
+zx-fs = { path = "../zx-fs" }
+zx-index = { path = "../zx-index" }
+zx-project = { path = "../zx-project" }
+
+[lints]
+workspace = true

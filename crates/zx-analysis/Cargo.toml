@@ -1,0 +1,33 @@
+[package]
+name = "zx-analysis"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zx-fs = { path = "../zx-fs" }
+serde_json.workspace = true
+serde.workspace = true
+zx-index = { path = "../zx-index" }
+zx-types = { path = "../zx-types" }
+zx-semantic-ir = { path = "../zx-semantic-ir" }
+zx-compiler-frontends = { path = "../zx-compiler-frontends" }
+zx-dataflow = { path = "../zx-dataflow" }
+zx-alias = { path = "../zx-alias" }
+zx-abstract = { path = "../zx-abstract" }
+zx-taint = { path = "../zx-taint" }
+zx-path = { path = "../zx-path" }
+zx-concurrency = { path = "../zx-concurrency" }
+zx-binary = { path = "../zx-binary" }
+zx-firmware = { path = "../zx-firmware" }
+zx-sca = { path = "../zx-sca" }
+zx-proof = { path = "../zx-proof" }
+
+[dev-dependencies]
+tempfile.workspace = true
+zx-fs = { path = "../zx-fs" }
+zx-project = { path = "../zx-project" }
+
+[lints]
+workspace = true

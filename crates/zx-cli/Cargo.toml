@@ -1,0 +1,27 @@
+[package]
+name = "zx-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "zx"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+serde_json.workspace = true
+zx-ai = { path = "../zx-ai" }
+zx-core = { path = "../zx-core" }
+zx-process = { path = "../zx-process" }
+zx-protocol = { path = "../zx-protocol" }
+zx-runtime = { path = "../zx-runtime" }
+zx-skills = { path = "../zx-skills" }
+zx-types = { path = "../zx-types" }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

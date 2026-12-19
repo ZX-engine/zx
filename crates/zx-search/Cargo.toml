@@ -1,0 +1,22 @@
+[package]
+name = "zx-search"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+zx-index = { path = "../zx-index" }
+zx-types = { path = "../zx-types" }
+memchr = "2.8.3"
+
+[dev-dependencies]
+tempfile.workspace = true
+zx-fs = { path = "../zx-fs" }
+zx-project = { path = "../zx-project" }
+
+[target.'cfg(windows)'.dev-dependencies]
+junction.workspace = true
+
+[lints]
+workspace = true
